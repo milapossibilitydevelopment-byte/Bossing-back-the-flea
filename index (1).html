@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bossing Back the Flea · Skills for Sticky Thoughts</title>
+<style>
+  :root{
+    --bg:#fdf8f1; --card:#ffffff; --ink:#2b2a33; --muted:#6b6878;
+    --teal:#2a9d8f; --teal-soft:#e3f4f1; --coral:#e76f51; --coral-soft:#fdebe5;
+    --sun:#f4a261; --sun-soft:#fef3e6; --plum:#6d597a; --plum-soft:#efe9f3;
+    --radius:18px; --shadow:0 4px 18px rgba(43,42,51,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{padding:32px 20px 18px;text-align:center}
+  header h1{margin:0;font-size:clamp(1.7rem,4.5vw,2.6rem);letter-spacing:-.5px}
+  header p{margin:8px auto 0;max-width:640px;color:var(--muted)}
+  nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 16px 18px;position:sticky;top:0;background:var(--bg);z-index:5}
+  nav button{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+  nav button[aria-selected="true"]{background:var(--ink);color:#fff}
+  main{max-width:960px;margin:0 auto;padding:0 16px 48px}
+  section{display:none}
+  section.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .note{background:var(--plum-soft);border-left:6px solid var(--plum);border-radius:12px;padding:14px 18px;margin:0 0 22px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border-top:8px solid var(--teal)}
+  .card:nth-child(4n+2){border-top-color:var(--coral)}
+  .card:nth-child(4n+3){border-top-color:var(--sun)}
+  .card:nth-child(4n+4){border-top-color:var(--plum)}
+  .card h3{margin:0 0 6px;font-size:1.15rem}
+  .card .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:.9rem;margin-right:8px}
+  .say{background:var(--sun-soft);border-radius:10px;padding:8px 12px;margin-top:10px;font-style:italic}
+  .warn{font-size:.9rem;color:var(--coral);margin-top:8px}
+  h2{font-size:1.5rem;margin:6px 0 14px}
+  /* draw */
+  .draw-wrap{display:grid;gap:16px;grid-template-columns:1fr}
+  @media(min-width:760px){.draw-wrap{grid-template-columns:2fr 1fr}}
+  canvas{width:100%;aspect-ratio:4/3;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);touch-action:none;cursor:crosshair}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .swatch{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #ccc;cursor:pointer}
+  .swatch.on{box-shadow:0 0 0 3px var(--ink)}
+  .btn{border:none;border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+  .btn.alt{background:var(--coral)}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+  label{font-weight:700;display:block;margin:10px 0 4px}
+  input[type=text],textarea{width:100%;padding:10px 12px;border-radius:12px;border:2px solid #ddd;font:inherit}
+  textarea{min-height:70px;resize:vertical}
+  /* comebacks */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{background:var(--teal-soft);border:2px solid var(--teal);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700}
+  .chip.picked{background:var(--teal);color:#fff}
+  .mylist{list-style:none;padding:0;margin:0}
+  .mylist li{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:8px;box-shadow:var(--shadow);font-size:1.1rem}
+  .mylist button{border:none;background:none;font-size:1.2rem;cursor:pointer;color:var(--muted)}
+  /* surf */
+  .surf{display:grid;gap:18px;grid-template-columns:1fr}
+  @media(min-width:760px){.surf{grid-template-columns:1fr 1fr}}
+  .thermo{display:flex;gap:16px;align-items:stretch}
+  .tube{width:46px;height:300px;background:#eee;border-radius:30px;position:relative;overflow:hidden;box-shadow:inset 0 2px 6px rgba(0,0,0,.12)}
+  .fill{position:absolute;bottom:0;left:0;right:0;transition:height .3s, background .3s}
+  .level{font-size:3rem;font-weight:800;line-height:1}
+  input[type=range]{width:100%}
+  .timer{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .wave{height:70px;margin:8px 0}
+  .log{font-size:.95rem;color:var(--muted)}
+  /* ladder */
+  .ladder{list-style:none;padding:0;margin:0;display:flex;flex-direction:column-reverse;gap:8px}
+  .ladder li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+  .ladder .rung{font-weight:800;width:28px;text-align:center}
+  .ladder input[type=text]{flex:1;border:none;border-bottom:2px dashed #ccc;border-radius:0;padding:6px 4px}
+  .ladder input[type=number]{width:60px;padding:6px;border-radius:8px;border:2px solid #ddd;font:inherit}
+  .ladder input[type=checkbox]{width:24px;height:24px}
+  /* parents */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin:10px 0 20px}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid #eee}
+  th{background:var(--ink);color:#fff}
+  td:first-child{color:var(--coral);font-weight:700}
+  td:last-child{color:var(--teal);font-weight:700}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+  @media print{
+    nav,.tools,.btn,footer .noprint{display:none!important}
+    section{display:block!important;page-break-after:always}
+    body{background:#fff}
+    .card,table,canvas{box-shadow:none;border:1px solid #ccc}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐜 Bossing Back the Flea</h1>
+  <p>Skills for when your brain sends sticky, scary, or "what if" thoughts. We don't try to make the thoughts disappear. We learn to notice them, name them, and <strong>not do what they say</strong>.</p>
+</header>
+
+<nav role="tablist">
+  <button role="tab" aria-selected="true" data-tab="skills">🧰 My Skills</button>
+  <button role="tab" aria-selected="false" data-tab="draw">🎨 Draw My Flea</button>
+  <button role="tab" aria-selected="false" data-tab="boss">📣 Boss It Back</button>
+  <button role="tab" aria-selected="false" data-tab="surf">🌊 Surf the Urge</button>
+  <button role="tab" aria-selected="false" data-tab="ladder">🪜 Brave Ladder</button>
+  <button role="tab" aria-selected="false" data-tab="parents">👨‍👧 For Grown-Ups</button>
+</nav>
+
+<main>
+
+<!-- SKILLS -->
+<section id="skills" class="active">
+  <div class="note"><strong>The big idea:</strong> Trying to <em>stop</em> a thought is like trying not to think about a pink elephant. It just shows up more! Instead, we let the thought be there and practice not obeying it. Every time you don't obey the Flea, it gets smaller.</div>
+  <div class="grid">
+    <div class="card"><h3><span class="num">1</span>Name It</h3>
+      <p>That thought isn't YOU. It's the Flea buzzing in your ear. Give it a name and a face.</p>
+      <div class="say">"Oh, that's just the Flea talking."</div></div>
+    <div class="card"><h3><span class="num">2</span>Boss It Back</h3>
+      <p>Use a short, bored, or silly comeback. Don't argue or try to prove it wrong. That just keeps the Flea chatting!</p>
+      <div class="say">"Nice try, Flea. Not today."</div></div>
+    <div class="card"><h3><span class="num">3</span>Maybe, Maybe Not</h3>
+      <p>The Flea loves "what if…?" You don't have to know for sure. You can handle not knowing.</p>
+      <div class="say">"Maybe that'll happen, maybe it won't. I can handle it."</div></div>
+    <div class="card"><h3><span class="num">4</span>Silly Voice</h3>
+      <p>Say the thought in a cartoon voice, sing it to "Happy Birthday," or say it super s-l-o-w-l-y. It loses its scary power.</p>
+      <div class="say">"I'm having the thought that…"</div></div>
+    <div class="card"><h3><span class="num">5</span>Surf the Urge</h3>
+      <p>The urge to do a ritual or ask "are you sure?" is like a wave. If you wait, it rises, peaks, and goes down all by itself.</p>
+      <div class="say">"I can ride this wave."</div></div>
+    <div class="card"><h3><span class="num">6</span>Wait &amp; Shrink</h3>
+      <p>Not ready to skip the ritual? Wait 2 minutes first, or do it just once instead of three times. Small wins count!</p>
+      <div class="say">"Flea, you have to wait."</div></div>
+    <div class="card"><h3><span class="num">7</span>Climb the Brave Ladder</h3>
+      <p>Face your fears one small step at a time, without doing what the Flea wants. Every step starves the Flea.</p>
+      <div class="say">"Step by step, I'm the boss."</div></div>
+    <div class="card"><h3><span class="num">8</span>Calm My Body</h3>
+      <p>Belly breaths, counting back from 100 with a breath each number, or the alphabet game (A is for apple…).</p>
+      <div class="warn">⚠️ These calm your body. They're not a way to make the thought "go away." Let the thought stay.</div></div>
+  </div>
+</section>
+
+<!-- DRAW -->
+<section id="draw">
+  <h2>🎨 What does YOUR Flea look like?</h2>
+  <div class="draw-wrap">
+    <div>
+      <canvas id="pad" width="800" height="600" aria-label="Drawing area"></canvas>
+      <div class="tools" id="swatches"></div>
+      <div class="tools">
+        <label style="margin:0">Brush <input type="range" id="size" min="2" max="30" value="8" style="width:120px;vertical-align:middle"></label>
+        <button class="btn ghost" id="eraser">🧽 Eraser</button>
+        <button class="btn ghost" id="clear">🗑️ Clear</button>
+        <button class="btn" id="savePng">💾 Save picture</button>
+      </div>
+    </div>
+    <div class="card">
+      <label for="fleaName">My Flea's name is…</label>
+      <input type="text" id="fleaName" placeholder="e.g., Buzzy, Mr. What-If">
+      <label for="fleaSays">The Flea likes to tell me…</label>
+      <textarea id="fleaSays" placeholder="What if… / You have to…"></textarea>
+      <label for="fleaWants">The Flea wants me to…</label>
+      <textarea id="fleaWants" placeholder="Ask again, check, get out of bed…"></textarea>
+      <label for="fleaHates">The Flea HATES it when I…</label>
+      <textarea id="fleaHates" placeholder="Boss it back, wait, say maybe…"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- BOSS -->
+<section id="boss">
+  <h2>📣 My Boss-It-Back Comebacks</h2>
+  <p>Tap the ones you like, or write your own. Short and bored works best!</p>
+  <div class="chips" id="ideas"></div>
+  <div class="tools">
+    <input type="text" id="newLine" placeholder="Write my own comeback…" style="flex:1;min-width:200px">
+    <button class="btn" id="addLine">➕ Add</button>
+  </div>
+  <h3 style="margin-top:22px">⭐ My list</h3>
+  <ul class="mylist" id="myLines"></ul>
+</section>
+
+<!-- SURF -->
+<section id="surf">
+  <h2>🌊 Surf the Urge</h2>
+  <div class="surf">
+    <div class="card">
+      <h3>How big is the urge right now?</h3>
+      <div class="thermo">
+        <div class="tube"><div class="fill" id="fill"></div></div>
+        <div style="flex:1">
+          <div class="level" id="levelNum">5</div>
+          <div id="levelWord" style="font-weight:700;margin-bottom:10px">Medium</div>
+          <input type="range" id="level" min="0" max="10" value="5" aria-label="Urge level 0 to 10">
+          <button class="btn" id="logLevel" style="margin-top:10px">📌 Log this number</button>
+          <div class="log" id="logOut" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Wave timer</h3>
+      <p>Pick a time and ride the wave without doing the ritual. Check your number again at the end!</p>
+      <svg class="wave" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">
+        <path id="wavePath" d="" fill="none" stroke="#2a9d8f" stroke-width="4" stroke-linecap="round"/>
+        <circle id="surfer" r="7" fill="#e76f51"/>
+      </svg>
+      <div class="timer" id="clock">2:00</div>
+      <div class="tools">
+        <button class="btn ghost" data-min="2">2 min</button>
+        <button class="btn ghost" data-min="5">5 min</button>
+        <button class="btn ghost" data-min="10">10 min</button>
+        <button class="btn" id="startT">▶ Start</button>
+        <button class="btn alt" id="resetT">↺ Reset</button>
+      </div>
+      <p id="surfMsg" style="font-weight:700;margin-top:10px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- LADDER -->
+<section id="ladder">
+  <h2>🪜 My Brave Ladder</h2>
+  <p>Start at the bottom with the easiest step. Rate how scary each one is (0–10). Check it off when you've done it <strong>without obeying the Flea</strong>, a few times in a row.</p>
+  <ul class="ladder" id="rungs"></ul>
+</section>
+
+<!-- PARENTS -->
+<section id="parents">
+  <h2>👨‍👧 For Grown-Ups</h2>
+  <div class="note"><strong>The goal is not "no more thoughts."</strong> It's "I had the thought and didn't obey it." Reassurance and doing rituals for your child feel kind in the moment but feed the Flea over time.</div>
+  <table>
+    <tr><th>Instead of…</th><th>Why</th><th>Try…</th></tr>
+    <tr><td>"Don't worry, I promise it's fine."</td><td>Reassurance is a ritual. The Flea will ask again.</td><td>"That sounds like the Flea asking. What do you want to tell it?"</td></tr>
+    <tr><td>Answering the same question again.</td><td>Each answer teaches the brain it needed one.</td><td>"I already answered. I know you can handle not being sure."</td></tr>
+    <tr><td>"Just stop thinking about it."</td><td>Pushing thoughts away makes them stickier.</td><td>"Let the thought be there. You don't have to do what it says."</td></tr>
+    <tr><td>Doing the ritual or changing plans to avoid the fear.</td><td>Accommodation shrinks your child's world.</td><td>Supportive statement: "I know this feels really scary, <em>and</em> I know you can handle it."</td></tr>
+    <tr><td>Praising when thoughts are gone.</td><td>Thoughts come and go. That's not in their control.</td><td>Praise the brave choice: "You bossed it back! That was hard."</td></tr>
+  </table>
+  <div class="grid">
+    <div class="card"><h3>Model it</h3><p>Show your own flexible thinking out loud: "I just had a silly brain thought. I'm going to let it be."</p></div>
+    <div class="card"><h3>Stay steady</h3><p>Calm, warm, and a little bored beats big emotion. The Flea feeds on drama.</p></div>
+    <div class="card"><h3>Go small</h3><p>Change one accommodation at a time, tell your child ahead of time, and stick with it.</p></div>
+  </div>
+  <h3>📚 Helpful books</h3>
+  <ul>
+    <li><em>What to Do When Your Brain Gets Stuck</em>, Dawn Huebner (kids 6–12)</li>
+    <li><em>Talking Back to OCD</em>, John March (kids &amp; parents)</li>
+    <li><em>Breaking Free of Child Anxiety and OCD</em>, Eli Lebowitz (SPACE parent guide)</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <button class="btn ghost noprint" onclick="window.print()">🖨️ Print this page</button>
+  <button class="btn alt noprint" onclick="if(confirm('Erase everything on this device (drawing, comebacks, ladder)?')){try{Object.keys(localStorage).filter(k=>k.startsWith('flea_')).forEach(k=>localStorage.removeItem(k))}catch(e){};location.reload()}">🧹 Start fresh (new client)</button>
+  <p>For use with a therapist as part of CBT/ERP treatment. Not a substitute for professional care.<br>Your answers stay on this device only.</p>
+</footer>
+
+<script>
+/* ---------- storage (safe) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('flea_'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('flea_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(b.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- drawing ---------- */
+const pad = document.getElementById('pad'), ctx = pad.getContext('2d');
+const colors = ['#2b2a33','#e76f51','#f4a261','#e9c46a','#2a9d8f','#264653','#6d597a','#ff6fb5','#8ac926','#ffffff'];
+let color = colors[0], erasing = false, drawing = false, last = null;
+ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+function fillWhite(){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,pad.width,pad.height); }
+fillWhite();
+const saved = store.get('drawing', null);
+if(saved){ const img = new Image(); img.onload=()=>ctx.drawImage(img,0,0); img.src=saved; }
+const sw = document.getElementById('swatches');
+colors.forEach((c,i)=>{
+  const s=document.createElement('button'); s.className='swatch'+(i===0?' on':''); s.style.background=c; s.setAttribute('aria-label','color '+c);
+  s.onclick=()=>{ color=c; erasing=false; document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('on')); s.classList.add('on'); };
+  sw.appendChild(s);
+});
+function pos(e){ const r=pad.getBoundingClientRect(); return {x:(e.clientX-r.left)*pad.width/r.width, y:(e.clientY-r.top)*pad.height/r.height}; }
+pad.addEventListener('pointerdown',e=>{ drawing=true; last=pos(e); pad.setPointerCapture(e.pointerId); dot(last); });
+pad.addEventListener('pointermove',e=>{ if(!drawing) return; const p=pos(e); line(last,p); last=p; });
+['pointerup','pointercancel','pointerleave'].forEach(ev=>pad.addEventListener(ev,()=>{ if(drawing){ drawing=false; store.set('drawing', pad.toDataURL('image/png')); } }));
+function stroke(){ ctx.strokeStyle = erasing ? '#fff' : color; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = +document.getElementById('size').value * (erasing?2:1); }
+function dot(p){ stroke(); ctx.beginPath(); ctx.arc(p.x,p.y,ctx.lineWidth/2,0,Math.PI*2); ctx.fill(); }
+function line(a,b){ stroke(); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+document.getElementById('eraser').onclick=()=>{ erasing=true; };
+document.getElementById('clear').onclick=()=>{ if(confirm('Clear your drawing?')){ fillWhite(); store.set('drawing', null); } };
+document.getElementById('savePng').onclick=()=>{ const a=document.createElement('a'); a.download='my-flea.png'; a.href=pad.toDataURL('image/png'); a.click(); };
+['fleaName','fleaSays','fleaWants','fleaHates'].forEach(id=>{
+  const el=document.getElementById(id); el.value=store.get(id,''); el.addEventListener('input',()=>store.set(id,el.value));
+});
+
+/* ---------- comebacks ---------- */
+const ideas = ["Nice try, Flea.","Not today, Flea!","I hear you. Not doing it.","Whatever, Flea.","Maybe, maybe not.","You're not the boss of me.","Thanks for sharing, Flea. Bye!","That's the Flea, not me.","I can handle not knowing.","Blah blah blah, Flea.","You have to wait.","I'm in charge here."];
+let mine = store.get('lines', []);
+const ideasEl=document.getElementById('ideas'), listEl=document.getElementById('myLines');
+function renderIdeas(){
+  ideasEl.innerHTML='';
+  ideas.forEach(t=>{ const c=document.createElement('button'); c.className='chip'+(mine.includes(t)?' picked':''); c.textContent=t;
+    c.onclick=()=>{ mine = mine.includes(t) ? mine.filter(x=>x!==t) : [...mine,t]; save(); }; ideasEl.appendChild(c); });
+}
+function renderMine(){
+  listEl.innerHTML = mine.length ? '' : '<li style="color:var(--muted)">Pick or write some comebacks above!</li>';
+  mine.forEach((t,i)=>{ const li=document.createElement('li'); const s=document.createElement('span'); s.textContent='💬 '+t;
+    const x=document.createElement('button'); x.textContent='✕'; x.setAttribute('aria-label','remove'); x.onclick=()=>{ mine.splice(i,1); save(); };
+    li.append(s,x); listEl.appendChild(li); });
+}
+function save(){ store.set('lines',mine); renderIdeas(); renderMine(); }
+document.getElementById('addLine').onclick=()=>{ const v=document.getElementById('newLine').value.trim(); if(v && !mine.includes(v)){ mine.push(v); document.getElementById('newLine').value=''; save(); } };
+document.getElementById('newLine').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('addLine').click(); });
+save();
+
+/* ---------- urge thermometer ---------- */
+const lv=document.getElementById('level'), fill=document.getElementById('fill');
+const words=['Calm','Tiny','Small','Small','A little','Medium','Medium','Big','Big','Huge','Tidal wave!'];
+function heat(v){ const h = 170 - v*16; return `hsl(${h},65%,52%)`; }
+function showLevel(){ const v=+lv.value; document.getElementById('levelNum').textContent=v; document.getElementById('levelWord').textContent=words[v]; fill.style.height=(v*10)+'%'; fill.style.background=heat(v); }
+lv.addEventListener('input',showLevel); showLevel();
+let logs=[];
+document.getElementById('logLevel').onclick=()=>{ const t=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); logs.push(`${t}: ${lv.value}`); document.getElementById('logOut').innerHTML = logs.slice(-6).join(' → '); };
+
+/* ---------- wave timer ---------- */
+let total=120, left=120, tick=null;
+const clock=document.getElementById('clock'), msg=document.getElementById('surfMsg');
+const wp=document.getElementById('wavePath'), surfer=document.getElementById('surfer');
+// wave rises, peaks, falls
+const pts=[]; for(let x=0;x<=300;x+=5){ const t=x/300; const y=62 - 52*Math.exp(-Math.pow((t-0.38)/0.2,2)); pts.push([x,y]); }
+wp.setAttribute('d','M'+pts.map(p=>p.join(',')).join(' L'));
+function waveAt(frac){ const i=Math.min(pts.length-1, Math.round(frac*(pts.length-1))); return pts[i]; }
+function fmt(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function draw(){ clock.textContent=fmt(left); const p=waveAt(1-left/total); surfer.setAttribute('cx',p[0]); surfer.setAttribute('cy',p[1]-6); }
+draw();
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{ clearInterval(tick); tick=null; total=left=b.dataset.min*60; msg.textContent=''; document.getElementById('startT').textContent='▶ Start'; draw(); });
+document.getElementById('startT').onclick=function(){
+  if(tick){ clearInterval(tick); tick=null; this.textContent='▶ Start'; return; }
+  this.textContent='⏸ Pause'; msg.textContent='Riding the wave… notice the feeling without doing anything about it.';
+  tick=setInterval(()=>{ left--; draw();
+    if(left===Math.floor(total*0.6)) msg.textContent='Past the top! The wave is starting to come down. 🌊';
+    if(left<=0){ clearInterval(tick); tick=null; document.getElementById('startT').textContent='▶ Start'; msg.textContent='🎉 You surfed it! What\'s your number now? Move the slider and log it.'; }
+  },1000);
+};
+document.getElementById('resetT').onclick=()=>{ clearInterval(tick); tick=null; left=total; msg.textContent=''; document.getElementById('startT').textContent='▶ Start'; draw(); };
+
+/* ---------- ladder ---------- */
+let rungs = store.get('rungs', Array.from({length:8},()=>({t:'',n:'',d:false})));
+const rEl=document.getElementById('rungs');
+function renderRungs(){
+  rEl.innerHTML='';
+  rungs.forEach((r,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<span class="rung">${i+1}</span>`;
+    const t=document.createElement('input'); t.type='text'; t.placeholder= i===0?'Easiest brave step…':(i===rungs.length-1?'Hardest brave step…':'Brave step…'); t.value=r.t;
+    const n=document.createElement('input'); n.type='number'; n.min=0; n.max=10; n.placeholder='0-10'; n.value=r.n; n.setAttribute('aria-label','scary rating');
+    const d=document.createElement('input'); d.type='checkbox'; d.checked=r.d; d.setAttribute('aria-label','done');
+    t.oninput=()=>{ r.t=t.value; store.set('rungs',rungs); };
+    n.oninput=()=>{ r.n=n.value; store.set('rungs',rungs); };
+    d.onchange=()=>{ r.d=d.checked; li.style.background=d.checked?'var(--teal-soft)':'#fff'; store.set('rungs',rungs); };
+    if(r.d) li.style.background='var(--teal-soft)';
+    li.append(t,n,d); rEl.appendChild(li);
+  });
+}
+renderRungs();
+</script>
+</body>
+</html>
